@@ -156,9 +156,26 @@ describe('FeelPopupTracking', function() {
 // helpers //////////////////////
 
 async function selectElement(element) {
-  return await getBpmnJS().invoke(async function(selection) {
+  getBpmnJS().invoke(function(selection) {
     selection.select(element);
-    await whenStable(50);
+  });
+
+  // the properties panel closes the FEEL popup on element change
+  // in an effect; ensure it ran before we open the popup
+  await flushEffects();
+}
+
+/**
+ * Wait for pending Preact effects: they run after the next animation frame
+ * or, if animation frames are throttled, after 100ms at the latest.
+ */
+async function flushEffects() {
+
+  // let Preact render and schedule its effects
+  await whenStable(0);
+
+  await new Promise(resolve => {
+    requestAnimationFrame(() => setTimeout(resolve));
   });
 }
 
